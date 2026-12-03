@@ -42,13 +42,21 @@ jobs:
       - name: Run type check
         run: pnpm run typecheck
 
+      # Use the public Hosting config for this repo unless an explicit config is supplied.
+      - name: Load public Firebase web configuration
+        if: github.repository == 'piotrczyz/Bible' && !vars.NEXT_PUBLIC_FIREBASE_API_KEY && !vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN && !vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID && !vars.NEXT_PUBLIC_FIREBASE_APP_ID
+        id: firebase-web-config
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 15 \
+            https://bible-search-ai.web.app/__/firebase/init.json | node scripts/export-firebase-web-config.mjs
+
       - name: Build web app
         id: web-build
         env:
-          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY || secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID || secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID || secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY || secrets.NEXT_PUBLIC_FIREBASE_API_KEY || steps.firebase-web-config.outputs.apiKey }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || steps.firebase-web-config.outputs.authDomain }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID || secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID || steps.firebase-web-config.outputs.projectId }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID || secrets.NEXT_PUBLIC_FIREBASE_APP_ID || steps.firebase-web-config.outputs.appId }}
           FIREBASE_DEPLOY_PROJECT: ${{ secrets.FIREBASE_PROJECT_ID }}
         run: |
           if [[ "$GITHUB_REF" == refs/heads/main ]]; then
