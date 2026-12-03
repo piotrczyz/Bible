@@ -30,7 +30,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -42,8 +42,36 @@ jobs:
       - name: Run type check
         run: pnpm run typecheck
 
+      # Use the public Hosting config for this repo unless an explicit config is supplied.
+      - name: Load public Firebase web configuration
+        if: github.repository == 'piotrczyz/Bible' && !vars.NEXT_PUBLIC_FIREBASE_API_KEY && !vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN && !vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID && !vars.NEXT_PUBLIC_FIREBASE_APP_ID
+        id: firebase-web-config
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 15 \
+            https://bible-search-ai.web.app/__/firebase/init.json | node scripts/export-firebase-web-config.mjs
+
       - name: Build web app
-        run: pnpm run build
+        id: web-build
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY || secrets.NEXT_PUBLIC_FIREBASE_API_KEY || steps.firebase-web-config.outputs.apiKey }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || steps.firebase-web-config.outputs.authDomain }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID || secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID || steps.firebase-web-config.outputs.projectId }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID || secrets.NEXT_PUBLIC_FIREBASE_APP_ID || steps.firebase-web-config.outputs.appId }}
+          FIREBASE_DEPLOY_PROJECT: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            for name in NEXT_PUBLIC_FIREBASE_API_KEY NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN NEXT_PUBLIC_FIREBASE_PROJECT_ID NEXT_PUBLIC_FIREBASE_APP_ID; do
+              if [[ -z "${!name}" ]]; then
+                echo "::error::$name is required to enable Firebase sign-in in production."
+                exit 1
+              fi
+            done
+            if [[ "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" != "$FIREBASE_DEPLOY_PROJECT" ]]; then
+              echo '::error::The Firebase web app and deployment must use the same project.'
+              exit 1
+            fi
+          fi
+          pnpm run build
 
       - name: Install functions dependencies
         run: cd functions && npm install
@@ -59,37 +87,28 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
           expires: 7d
-          
-      # AI search (Cloud Functions) is optional: if the OpenAI key is missing or the
-      # functions deploy fails, the job still deploys Hosting and AI search is
-      # simply unavailable.
-      - name: Set Firebase Functions secrets
-        id: functions-secret
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        continue-on-error: true
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: |
-          if [ -z "$OPENAI_API_KEY" ]; then
-            echo "::warning::OPENAI_API_KEY is not set; skipping Functions deploy (AI search unavailable)"
-            exit 1
-          fi
-          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > /tmp/firebase-sa.json
-          export GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json
-          # The CLI takes only the key name; the value is read from stdin
-          printf '%s' "$OPENAI_API_KEY" | npx firebase-tools functions:secrets:set OPENAI_API_KEY --data-file=- --project ${{ secrets.FIREBASE_PROJECT_ID }} --force
 
       - name: Deploy Functions (Production)
-        if: steps.functions-secret.outcome == 'success'
-        continue-on-error: true
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DEPLOY_PROJECT: ${{ secrets.FIREBASE_PROJECT_ID }}
         run: |
-          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > /tmp/firebase-sa.json
-          export GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json
-          npx firebase-tools deploy --only functions --project ${{ secrets.FIREBASE_PROJECT_ID }} --non-interactive \
-            || { echo "::warning::Functions deploy failed; AI search unavailable"; exit 1; }
+          set -o pipefail
+          : "${OPENAI_API_KEY:?OPENAI_API_KEY is required for AI search}"
+          : "${FIREBASE_SERVICE_ACCOUNT:?FIREBASE_SERVICE_ACCOUNT is required for deploy}"
+          : "${FIREBASE_DEPLOY_PROJECT:?FIREBASE_PROJECT_ID is required for deploy}"
+          GOOGLE_APPLICATION_CREDENTIALS=$(mktemp "$RUNNER_TEMP/firebase-sa.XXXXXX.json")
+          export GOOGLE_APPLICATION_CREDENTIALS
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          printf '%s' "$OPENAI_API_KEY" | npx firebase-tools functions:secrets:set OPENAI_API_KEY --data-file=- --project "$FIREBASE_DEPLOY_PROJECT" --force
+          npx firebase-tools deploy --only functions --project "$FIREBASE_DEPLOY_PROJECT" --non-interactive
 
       - name: Deploy to Firebase Hosting (Production)
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        # A Functions failure still fails the job, but does not stop Hosting.
+        if: ${{ !cancelled() && steps.web-build.outcome == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
