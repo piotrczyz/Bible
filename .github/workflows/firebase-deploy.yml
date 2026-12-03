@@ -42,6 +42,9 @@ jobs:
       - name: Run type check
         run: pnpm run typecheck
 
+      - name: Test PWA shell refresh
+        run: node --test scripts/sw-refresh.test.mjs
+
       # Use the public Hosting config for this repo unless an explicit config is supplied.
       - name: Load public Firebase web configuration
         if: github.repository == 'piotrczyz/Bible' && !vars.NEXT_PUBLIC_FIREBASE_API_KEY && !vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN && !vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID && !vars.NEXT_PUBLIC_FIREBASE_APP_ID
