@@ -1,6 +1,6 @@
 // Service Worker for Scripture Bible Reader PWA
-// Provides offline support with a cache-first strategy for static assets
-// and network-first for Bible data (to allow updates when online)
+// Revalidate the app shell online and keep static assets and Bible data
+// available offline.
 //
 // This file is the tracked source. `scripts/generate-sw.mjs` replaces the
 // build-id placeholder below with a fresh value on every build and writes
@@ -15,7 +15,6 @@ const BIBLE_CACHE = 'scripture-bibles-v1';
 
 // Static assets to cache immediately on install
 const STATIC_ASSETS = [
-  '/',
   '/icon.svg',
   '/icon-192x192.png',
   '/icon-512x512.png',
@@ -41,7 +40,9 @@ self.addEventListener('install', (event) => {
     caches.open(STATIC_CACHE)
       .then((cache) => {
         console.log('[SW] Caching static assets');
-        return cache.addAll(STATIC_ASSETS);
+        // The browser may still consider the previous release's HTML fresh.
+        const shell = new Request(new URL('/', self.location.origin), { cache: 'no-cache' });
+        return cache.addAll([shell, ...STATIC_ASSETS]);
       })
   );
 });
@@ -79,6 +80,26 @@ self.addEventListener('fetch', (event) => {
 
   // Skip external requests (analytics, fonts, etc.)
   if (url.origin !== location.origin) {
+    return;
+  }
+
+  // An installed app must not keep booting the cached home page online.
+  // Only handle the app entry point here, not Firebase auth redirects.
+  if (event.request.mode === 'navigate' && url.pathname === '/') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(event.request, { cache: 'no-cache' });
+        if (response.ok) {
+          await caches.open(STATIC_CACHE)
+            .then((cache) => cache.put('/', response.clone()))
+            .catch(() => {});
+          return response;
+        }
+        return (await cachedShell()) ?? response;
+      } catch {
+        return (await cachedShell()) ?? new Response('Offline', { status: 503 });
+      }
+    })());
     return;
   }
 
@@ -140,6 +161,12 @@ self.addEventListener('fetch', (event) => {
       })
   );
 });
+
+function cachedShell() {
+  return caches.open(STATIC_CACHE)
+    .then((cache) => cache.match('/'))
+    .catch(() => undefined);
+}
 
 // Handle messages from the app
 self.addEventListener('message', (event) => {
