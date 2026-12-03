@@ -10,7 +10,7 @@ const require = process.env.PLAYWRIGHT_DIR
   : createRequire(import.meta.url)
 const { chromium, webkit, devices } = require('playwright')
 
-const base = 'http://127.0.0.1:3412'
+const base = `http://127.0.0.1:${process.env.SEARCH_TEST_PORT ?? '3412'}`
 const query = 'Szukajcie a znajdziecie'
 const results = [
   { bookId: 'mat', bookName: 'Matthew', chapter: 7, verse: 7, confidence: 90 },
@@ -90,6 +90,21 @@ try {
   const field = page.getByPlaceholder("Describe the verse you're looking for...")
   await field.waitFor({ timeout: 10000 })
   assert.deepEqual(await page.evaluate(() => window.searchModalHandoffs), [{ ariaHidden: false, receivesPointer: true }], 'Search must be accessible and clickable the moment it opens after sign-in')
+  if (!isWebKit) {
+    const cdp = await context.newCDPSession(page)
+    for (const top of [0, 47]) {
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top } })
+      assert.equal((await field.boundingBox()).y, top + 12, 'Search input needs 12px of breathing room below the safe area')
+    }
+  }
+  const fieldAlpha = await field.evaluate(input => {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = getComputedStyle(input).backgroundColor
+    ctx.fillRect(0, 0, 1, 1)
+    return ctx.getImageData(0, 0, 1, 1).data[3]
+  })
+  assert.equal(fieldAlpha, 255, 'Search input background must be opaque')
   await field.fill(query, { timeout: 8000 })
   await field.press('Enter')
   await page.getByRole('button', { name: /Matthew 7:7/ }).waitFor({ timeout: 8000 })

@@ -155,7 +155,7 @@ export function AISearch({ onNavigate, onOpenChange }: AISearchProps) {
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-background p-0 text-foreground backdrop:bg-background"
       >
         <div className="flex h-full flex-col">
-          <div className="shrink-0 border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <div className="shrink-0 border-b border-border px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
             <div className="mx-auto flex max-w-2xl items-center gap-2">
               <form onSubmit={handleSearch} className="min-w-0 flex-1">
                 <div className="relative">
@@ -167,7 +167,7 @@ export function AISearch({ onNavigate, onOpenChange }: AISearchProps) {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t.aiSearchPlaceholder}
                     aria-label={t.aiSearchPlaceholder}
-                    className="h-11 pl-10 pr-4"
+                    className="h-11 bg-card pl-10 pr-4 dark:bg-card"
                     disabled={isLoading}
                   />
                 </div>
