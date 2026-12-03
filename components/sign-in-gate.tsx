@@ -29,16 +29,14 @@ export function SignInGate({
   const { t } = useLanguage()
   const { user, error, signInWithGoogle } = useAuth()
   const [isSigningIn, setIsSigningIn] = React.useState(false)
+  const signedInWhileOpen = React.useRef(false)
 
-  // If the user becomes signed in while the dialog is open (sign-in succeeded),
-  // hand control back to the caller and close.
   React.useEffect(() => {
     if (open && user) {
-      onSignedIn()
+      signedInWhileOpen.current = true
       onOpenChange(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, user])
+  }, [open, user, onOpenChange])
 
   const handleSignIn = async () => {
     setIsSigningIn(true)
@@ -51,7 +49,14 @@ export function SignInGate({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent onCloseAutoFocus={(event) => {
+        if (!signedInWhileOpen.current) return
+
+        // Wait for Radix to release the focus and pointer locks before opening the feature.
+        signedInWhileOpen.current = false
+        event.preventDefault()
+        onSignedIn()
+      }}>
         <DialogHeader>
           <DialogTitle>{t.signInExplanationTitle}</DialogTitle>
           <DialogDescription>
