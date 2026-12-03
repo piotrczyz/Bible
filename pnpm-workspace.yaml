@@ -1,0 +1,9 @@
+packages:
+  - '.'
+
+# Keep pnpm 11's strict build policy: explicitly skip the install hooks
+# for these locked dependencies. The web build uses prebuilt binaries.
+allowBuilds:
+  '@firebase/util': false
+  protobufjs: false
+  sharp: false
