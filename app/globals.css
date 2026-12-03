@@ -123,6 +123,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  html:has(dialog[data-verse-search][open]) {
+    overflow: hidden;
+  }
 }
 
 /* Verse selection animation */

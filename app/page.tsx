@@ -36,6 +36,7 @@ export default function BibleApp() {
   const [selectedChapter, setSelectedChapter] = React.useState<number>(1)
   const [initialVerse, setInitialVerse] = React.useState<number | undefined>(undefined)
   const [filter, setFilter] = React.useState<TestamentFilter>("all")
+  const [isSearchOpen, setIsSearchOpen] = React.useState(false)
   const { t } = useLanguage()
   const { isVisible: barsVisible } = useScrollDirection({ threshold: 10 })
   useWakeLock()
@@ -134,7 +135,7 @@ export default function BibleApp() {
   }
 
   return (
-    <PullToRefresh onRefresh={handleRefresh}>
+    <PullToRefresh onRefresh={handleRefresh} disabled={isSearchOpen}>
       <div className="min-h-dvh bg-background">
         {/* Header */}
         <header
@@ -185,7 +186,7 @@ export default function BibleApp() {
           </div>
 
           <div className="flex items-center gap-1">
-            <AISearch onNavigate={handleNavigateFromSearch} />
+            <AISearch onNavigate={handleNavigateFromSearch} onOpenChange={setIsSearchOpen} />
             <TimelineSheet onNavigate={handleNavigateFromTimeline} />
             <SettingsSheet />
           </div>
@@ -193,7 +194,7 @@ export default function BibleApp() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-4xl">
+      <main className={cn("mx-auto max-w-4xl", isSearchOpen && "invisible")}>
         {/* Book Selection View */}
         {view === "books" && (
           <div className="px-4 py-6">

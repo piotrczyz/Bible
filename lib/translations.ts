@@ -98,6 +98,7 @@ export interface Translations {
   // AI Search
   aiSearch: string;
   aiSearchPlaceholder: string;
+  closeSearch: string;
   aiSearchInstructions: string;
   aiSearchNoResults: string;
   aiSearchError: string;
@@ -260,6 +261,7 @@ const en: Translations = {
   // Search
   aiSearch: "Search",
   aiSearchPlaceholder: "Describe the verse you're looking for...",
+  closeSearch: "Close search",
   aiSearchInstructions: "Describe a Bible verse in your own words. You don't need to remember the exact text - just describe what it's about and we'll find it for you.",
   aiSearchNoResults: "No matching verses found. Try describing the verse differently.",
   aiSearchError: "Search failed. Please try again later.",
@@ -422,6 +424,7 @@ const pl: Translations = {
   // Search
   aiSearch: "Wyszukiwanie",
   aiSearchPlaceholder: "Opisz werset, którego szukasz...",
+  closeSearch: "Zamknij wyszukiwanie",
   aiSearchInstructions: "Opisz werset biblijny własnymi słowami. Nie musisz pamiętać dokładnego tekstu - wystarczy opisać, o czym jest, a znajdziemy go za Ciebie.",
   aiSearchNoResults: "Nie znaleziono pasujących wersetów. Spróbuj opisać werset inaczej.",
   aiSearchError: "Wyszukiwanie nie powiodło się. Spróbuj ponownie później.",
@@ -584,6 +587,7 @@ const no: Translations = {
   // Search
   aiSearch: "Søk",
   aiSearchPlaceholder: "Beskriv verset du leter etter...",
+  closeSearch: "Lukk søk",
   aiSearchInstructions: "Beskriv et bibelvers med egne ord. Du trenger ikke huske den nøyaktige teksten - bare beskriv hva det handler om, så finner vi det for deg.",
   aiSearchNoResults: "Ingen matchende vers funnet. Prøv å beskrive verset annerledes.",
   aiSearchError: "Søket mislyktes. Vennligst prøv igjen senere.",
