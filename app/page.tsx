@@ -185,9 +185,7 @@ export default function BibleApp() {
           </div>
 
           <div className="flex items-center gap-1">
-            <div className="hidden">
-              <AISearch onNavigate={handleNavigateFromSearch} />
-            </div>
+            <AISearch onNavigate={handleNavigateFromSearch} />
             <TimelineSheet onNavigate={handleNavigateFromTimeline} />
             <SettingsSheet />
           </div>
