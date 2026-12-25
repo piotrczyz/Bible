@@ -19,8 +19,8 @@ export function ChapterGrid({ book, onSelectChapter }: ChapterGridProps) {
           onClick={() => onSelectChapter(chapter)}
           className={cn(
             "flex aspect-square min-h-[44px] min-w-[44px] items-center justify-center rounded-lg",
-            "bg-secondary/50 text-secondary-foreground",
-            "transition-colors hover:bg-secondary",
+            "border border-border bg-card text-card-foreground",
+            "transition-colors hover:border-primary hover:bg-accent",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             "text-sm font-medium"
           )}

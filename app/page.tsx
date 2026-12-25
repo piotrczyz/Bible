@@ -162,7 +162,7 @@ export default function BibleApp() {
             {view === "books" && (
               <div className="flex items-center gap-2">
                 <ScriptureIcon className="h-5 w-5" />
-                <h1 className="text-lg font-semibold">{t.appTitle}</h1>
+                <h1 className="font-serif text-xl font-medium">{t.appTitle}</h1>
               </div>
             )}
 
@@ -299,10 +299,11 @@ function FilterButton({
     <button
       onClick={onClick}
       className={cn(
-        "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+        "min-h-[44px] rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         active
-          ? "bg-foreground text-background"
-          : "bg-secondary/50 text-secondary-foreground hover:bg-secondary"
+          ? "border-foreground bg-foreground text-background"
+          : "border-border bg-card text-card-foreground hover:border-primary hover:bg-accent"
       )}
     >
       {children}

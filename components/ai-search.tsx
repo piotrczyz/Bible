@@ -224,8 +224,8 @@ export function AISearch({ onNavigate, onOpenChange }: AISearchProps) {
                           <div className="flex items-center gap-2 text-xs">
                             <span className={cn(
                               "rounded-full px-2 py-0.5",
-                              result.confidence >= 80 ? "bg-green-500/20 text-green-800 dark:text-green-400" :
-                              result.confidence >= 50 ? "bg-yellow-500/20 text-yellow-800 dark:text-yellow-400" :
+                              result.confidence >= 80 ? "bg-highlight text-highlight-foreground" :
+                              result.confidence >= 50 ? "bg-accent text-accent-foreground" :
                               "bg-background text-muted-foreground"
                             )}>
                               {result.confidence}% match
