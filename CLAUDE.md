@@ -197,7 +197,7 @@ Example: `feat(auth): add biometric login for mobile`
 - **Utility-first approach** - Use Tailwind utilities, avoid custom CSS when possible
 - **Consistent ordering** - Follow logical grouping: layout → spacing → sizing → typography → colors → effects
 - **Responsive design** - Use Tailwind breakpoints (`sm:`, `md:`, `lg:`, `xl:`, `2xl:`)
-- **Dark mode** - Use `dark:` variant for dark mode styles when implemented
+- **Dark mode** - Color tokens switch with the theme; do not add `dark:` color overrides (see Design System)
 - **Component extraction** - Extract repeated utility patterns into components, not `@apply`
 - **Figma alignment** - Match Tailwind classes to Figma design tokens
 
@@ -541,6 +541,27 @@ npm run lint
 npm run lint:fix
 ```
 
+## Design System
+
+**Read `context/foundation/design-system.md` before any UI change.** It is the
+single source of truth for colors, typography, spacing, components and the app
+icon. The rules that are enforced:
+
+- **Tokens only.** Style with semantic classes (`bg-background`, `bg-card`,
+  `text-muted-foreground`, `bg-primary`, `bg-accent`, `bg-highlight`,
+  `border-border`…). No hex/rgb/hsl/oklch values and no Tailwind palette classes
+  (`bg-yellow-500`) in `app/` or `components/`. Token values are defined only in
+  `app/globals.css`.
+- **Components first.** Compose screens from `components/ui/` and the existing
+  app components; extend them instead of restyling at the call site.
+- **Lapis (`primary`) is for actions**, **gold (`highlight`) is for highlights
+  and AI search hits**. Neither is decoration.
+- **No `dark:` color overrides**; tokens switch with the theme.
+- **Fonts:** Literata (`font-serif`) for Scripture and titles, Geist
+  (`font-sans`) for the interface. No other typefaces.
+- `pnpm lint` runs `scripts/check-design-tokens.mjs` and fails on raw colors.
+- Adding or changing a token is a design decision that needs human approval.
+
 ## AI Assistant Guidelines
 
 ### Before Starting Any Task
@@ -563,6 +584,7 @@ npm run lint:fix
 
 Before submitting code for review:
 - [ ] Follows project conventions and patterns
+- [ ] Follows the design system (tokens and components only; `pnpm lint` passes)
 - [ ] No hardcoded secrets or credentials
 - [ ] Proper error handling implemented
 - [ ] Works on web, iOS, and Android
@@ -615,6 +637,7 @@ Before submitting code for review:
 | 2026-01-26 | Reading history with timestamps | Track chapter reads for analytics and future Firebase sync | Architect |
 | 2026-01-26 | UUID + ISO 8601 for reading records | Firebase-compatible data structure, conflict-free sync | Architect |
 | 2026-01-28 | AI-powered verse search | Semantic search using OpenAI API, server-side API key | Architect |
+| 2026-12-25 | Design system: ink/vellum/lapis/gold tokens, Literata + Geist | Scripture-first look; tokens and components are the only styling surface, enforced by `pnpm lint` | Architect |
 | 2026-10-18 | Firebase Auth (Google) | Sign-in required for reading history and AI search; stops anonymous use and identifies users (issue #34) | Architect |
 
 ## MVP Scope

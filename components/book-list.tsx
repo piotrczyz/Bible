@@ -69,9 +69,9 @@ function BookButton({ name, onClick }: { name: string; onClick: () => void }) {
     <button
       onClick={onClick}
       className={cn(
-        "flex min-h-[52px] items-center justify-start rounded-lg px-4 py-3 text-left",
-        "bg-secondary/50 text-secondary-foreground",
-        "transition-colors hover:bg-secondary",
+        "flex min-h-[52px] items-center justify-start rounded-xl px-4 py-3 text-left",
+        "border border-border bg-card text-card-foreground",
+        "transition-colors hover:border-primary hover:bg-accent",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       )}
     >

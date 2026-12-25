@@ -23,8 +23,12 @@ const icons = [
   // Apple touch icon (already exists but regenerate for consistency)
   { input: 'icon-512.svg', output: 'apple-touch-icon.png', size: 180 },
   // Favicon sizes
-  { input: 'icon-512.svg', output: 'favicon-16x16.png', size: 16 },
-  { input: 'icon-512.svg', output: 'favicon-32x32.png', size: 32 },
+  { input: 'icon-512.svg', output: 'apple-touch-icon-precomposed.png', size: 180 },
+  // Themed icon for Android (alpha-only glyph, manifest purpose "monochrome")
+  { input: 'icon-monochrome.svg', output: 'icon-monochrome-512x512.png', size: 512 },
+  // Favicon sizes (icon.svg enlarges the drawing so it stays legible when small)
+  { input: 'icon.svg', output: 'favicon-16x16.png', size: 16 },
+  { input: 'icon.svg', output: 'favicon-32x32.png', size: 32 },
 ];
 
 async function generateIcons() {

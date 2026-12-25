@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node scripts/generate-sw.mjs && next build",
     "dev": "node scripts/generate-sw.mjs && next dev",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-design-tokens.mjs",
+    "lint:design": "node scripts/check-design-tokens.mjs",
     "lint:fix": "eslint . --fix",
     "start": "next start",
     "typecheck": "tsc --noEmit"

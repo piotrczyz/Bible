@@ -1,7 +1,7 @@
 import React from "react"
 import type { Metadata, Viewport } from 'next'
 import { Geist } from 'next/font/google'
-import { Gelasio } from 'next/font/google'
+import { Literata } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { SettingsProvider } from '@/components/settings-provider'
@@ -13,8 +13,8 @@ import { PWAInstallPrompt } from '@/components/pwa-install-prompt'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
-// Gelasio is metric-compatible with Georgia; used where Georgia is not installed (Android)
-const gelasio = Gelasio({ subsets: ["latin", "latin-ext"], variable: "--font-gelasio" });
+// Literata is the Scripture and title face; latin-ext covers Polish and Norwegian
+const literata = Literata({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-literata" });
 
 export const metadata: Metadata = {
   title: 'Bible - Your Reading Assistant',
@@ -57,8 +57,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f6f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1220' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -72,7 +72,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${gelasio.variable} font-sans antialiased`}>
+      <body className={`${literata.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

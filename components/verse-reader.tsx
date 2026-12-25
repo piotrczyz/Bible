@@ -226,15 +226,17 @@ export function VerseReader({ book, chapter, onNavigate, onHome, initialVerse }:
                     // Selected: clear background with pop animation
                     isSelected && "bg-transparent hover:bg-secondary/20 animate-[select_0.2s_ease-out]",
                     // Search highlight animation
-                    highlightedVerse === verseNumber && "bg-primary/20 ring-2 ring-primary/30 animate-pulse"
+                    highlightedVerse === verseNumber && "bg-highlight ring-2 ring-highlight-foreground/40 animate-pulse"
                   )}
                 >
                   <sup className="text-xs font-sans text-muted-foreground select-none mr-1">
                     {verseNumber}
                   </sup>
                   <span
-                    className="transition-[color] duration-200"
-                    style={{ color: isSelected ? 'var(--foreground)' : '#9ca3af' }}
+                    className={cn(
+                      "transition-[color] duration-200",
+                      isSelected ? "text-foreground" : "text-muted-foreground"
+                    )}
                   >
                     {verse}
                   </span>
